@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="マイジャグラー向けのスマホ用小役カウンター。上にカメラ、下に6個のカウンターがあり、ゲーム数を入力すると各項目の確率を表示する。">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);color-scheme:light}
 *{box-sizing:inherit;margin:0;padding:0}
 html,body{height:100%}
 body{background:#fff;color:#17171c;font-family:system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;padding:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
@@ -36,6 +36,15 @@ table{width:100%;border-collapse:collapse;margin:16px 0;font-variant-numeric:tab
 td{border-bottom:1px solid #ddd;padding:10px 4px;font-size:18px}
 td+td{text-align:right}
 .wide{width:100%;margin-top:8px}
+@media (orientation:landscape){
+  body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  header{grid-column:1;grid-row:1}
+  .cam{grid-column:1;grid-row:2}
+  .grid{grid-column:2;grid-row:1/3;grid-template-rows:repeat(2,minmax(0,1fr));min-height:0}
+  .c{order:var(--o);min-height:0}
+  .plus{flex:1;height:auto;min-height:0;font-size:36px}
+  .minus{min-height:36px}
+}
 </style>
 </head>
 <body>
@@ -64,7 +73,7 @@ let st={c:[0,0,0,0,0,0],s:'',n:''};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.c)st=d}catch(e){}
 const $=id=>document.getElementById(id);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-$('grid').innerHTML=items.map(([k,name,col],i)=>`<div class="c" style="--k:${col}"><h2>${k}<small>${name}</small></h2><button class="plus" data-i="${i}" data-d="1" aria-label="${name}を1増やす"></button><button class="minus" data-i="${i}" data-d="-1" aria-label="${name}を1減らす">−</button></div>`).join('');
+$('grid').innerHTML=items.map(([k,name,col],i)=>`<div class="c" style="--k:${col};--o:${[1,2,4,5,3,6][i]}"><h2>${k}<small>${name}</small></h2><button class="plus" data-i="${i}" data-d="1" aria-label="${name}を1増やす"></button><button class="minus" data-i="${i}" data-d="-1" aria-label="${name}を1減らす">−</button></div>`).join('');
 function render(){
   const ok=st.s!==''&&st.n!==''&&+st.n>=+st.s, g=ok?st.n-st.s:0;
   document.querySelectorAll('.plus').forEach((b,i)=>b.textContent=st.c[i]);
